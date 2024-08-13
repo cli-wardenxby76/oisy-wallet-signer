@@ -26,14 +26,16 @@ testWithII.afterAll(async () => {
   await partyPage.close();
 });
 
-testWithII('should sign-in relying-party with a new user', async ({context, browser}) => {
+testWithII('should sign-in relying-party with a new user', async () => {
   await partyPage.signIn();
 });
 
-testWithII('should connect the wallet', async ({context, browser}) => {
+testWithII('should connect the wallet', async () => {
   await partyPage.connect();
+
+  await partyPage.assertConnected();
 });
 
-testWithII('should list supported standards', async ({context, browser}) => {
+testWithII('should list supported standards', async () => {
   await partyPage.assertSupportedStandards();
 });
