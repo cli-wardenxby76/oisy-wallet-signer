@@ -4,7 +4,9 @@
 	import { fade } from 'svelte/transition';
 	import Button from '$core/components/Button.svelte';
 	import Value from '$core/components/Value.svelte';
-	import type { IcrcScope } from '@dfinity/oisy-wallet-signer';
+	import type { IcrcScopesArray } from '@dfinity/oisy-wallet-signer';
+	import PermissionsScopes from '$lib/components/PermissionsScopes.svelte';
+	import { emit } from '$core/utils/events.utils';
 
 	type Props = {
 		wallet: Wallet | undefined;
@@ -12,27 +14,25 @@
 
 	let { wallet }: Props = $props();
 
-	let scopes: IcrcScope[] | undefined = $state(undefined);
+	let scopes: IcrcScopesArray | undefined = $state(undefined);
 
 	const onclick = async () => {
 		scopes = await wallet?.requestPermissions();
+
+		emit({
+			message: 'oisyDemoReloadPermissions'
+		});
 	};
 </script>
 
 {#if nonNullish(wallet)}
-	{#if nonNullish(scopes)}
-		<div in:fade>
-			<Value id="granted-permissions" testId="response-permissions" title="Permissions">
-				{#each scopes as scope}
-					<p>{scope.scope.method}: <strong>{scope.state}</strong></p>
-				{/each}
-			</Value>
-		</div>
-	{:else}
-		<div in:fade>
-			<Value id="request-permissions" testId="request-permissions" title="Permissions">
+	<div in:fade>
+		<Value id="request-permissions" testId="request-permissions" title="Permissions requests">
+			{#if nonNullish(scopes)}
+				<PermissionsScopes {scopes} />
+			{:else}
 				<Button {onclick} testId="request-permissions-button">Request permissions</Button>
-			</Value>
-		</div>
-	{/if}
+			{/if}
+		</Value>
+	</div>
 {/if}
